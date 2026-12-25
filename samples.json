@@ -1,6 +1,6 @@
 {
   "title": "DataGate",
-  "tagline": "A Go / No-Go gate for masked and synthetic training data",
+  "tagline": "A data tollgate for AI training",
   "banner": "Public demo. It shows saved results of real runs on simulated or public data. Nothing can be uploaded and no model is trained here. The full product runs on the author's laptop for a live walkthrough.",
   "intro": "Would an AI model trained on a masked or synthetic file work as well as one trained on the original? Pick a saved run, then move the thresholds to see how the Go, Conditional Go or No-Go verdict responds.",
   "defaults": {
