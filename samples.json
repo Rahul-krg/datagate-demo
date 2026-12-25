@@ -1,0 +1,327 @@
+{
+  "title": "DataGate",
+  "tagline": "A Go / No-Go gate for masked and synthetic training data",
+  "banner": "Public demo. It shows saved results of real runs on simulated or public data. Nothing can be uploaded and no model is trained here. The full product runs on the author's laptop for a live walkthrough.",
+  "intro": "Would an AI model trained on a masked or synthetic file work as well as one trained on the original? Pick a saved run, then move the thresholds to see how the Go, Conditional Go or No-Go verdict responds.",
+  "defaults": {
+    "go_below": 5.0,
+    "nogo_above": 10.0
+  },
+  "statements": [
+    "This verdict applies to one model type (DistilBERT text classification) with the settings shown. It is not a legal or regulatory approval of the data.",
+    "Person names are not checked for leakage in this version; only the patterns listed in the settings are."
+  ],
+  "footer": "Built by Rahul Ghodeswar  \nPair-programmed with Claude Code, working from my specifications. A portfolio prototype. All personal details in the underlying data are simulated or planted and fake.",
+  "samples": [
+    {
+      "id": "r1_masked",
+      "title": "Round 1 · masked bank requests",
+      "origin": "experiment",
+      "data": "Simulated UAE banking requests, 4 classes, 1,200 training and 300 test rows. Names, Emirates IDs, phones, IBANs and emails were replaced by fake values of the same shape.",
+      "original_f1": 84.7,
+      "candidate_f1": 82.1,
+      "basis": "Average of 3 seeds.",
+      "privacy_notes": [
+        "4 of 1,200 planted names survived masking (4 of 4,171 planted values)."
+      ]
+    },
+    {
+      "id": "r1_synth",
+      "title": "Round 1 · synthetic bank requests",
+      "origin": "experiment",
+      "data": "Same simulated requests, rebuilt from recombined sentences with fresh fake values.",
+      "original_f1": 84.7,
+      "candidate_f1": 87.4,
+      "basis": "Average of 3 seeds. The gap to the original ranged from -1.3 to +6.7 points across seeds.",
+      "privacy_notes": [
+        "No planted value was found in the synthetic rows."
+      ]
+    },
+    {
+      "id": "r2_masked",
+      "title": "Round 2 · masked real complaints",
+      "origin": "experiment",
+      "data": "Public consumer complaints (6 classes, 1,200 training rows per sample, 1,500 test rows) with fake names, SSNs, phones and account numbers planted, then masked with realistic replacements.",
+      "original_f1": 78.5,
+      "candidate_f1": 78.5,
+      "basis": "Average of 3 samples.",
+      "per_run": [
+        {
+          "label": "Sample 1",
+          "original": 77.7,
+          "candidate": 78.1
+        },
+        {
+          "label": "Sample 2",
+          "original": 78.9,
+          "candidate": 78.3
+        },
+        {
+          "label": "Sample 3",
+          "original": 78.8,
+          "candidate": 79.0
+        }
+      ],
+      "privacy_notes": [
+        "30 of 1,713 planted names survived masking (30 of 3,690 planted values) in the experiment's own check."
+      ],
+      "privacy": {
+        "source": "Validator checks-only run on masked sample 1 (1,200 rows) against the original",
+        "badge": "Fail",
+        "rows_by_group": {
+          "leaked_value": 0,
+          "unchanged": 227,
+          "values_replaced": 466,
+          "similar_wording": 14,
+          "distinct": 493
+        },
+        "share": {
+          "leaked_value": 0.0,
+          "unchanged": 0.18916666666666668,
+          "values_replaced": 0.3883333333333333,
+          "similar_wording": 0.011666666666666667,
+          "distinct": 0.41083333333333333
+        },
+        "explanation": [
+          "Real leaks: 0 of 1200 candidate rows (0.0%) carry a sensitive value taken from the original (0 of 1509 distinct values found again). These are the clearest privacy failures.",
+          "Unchanged records: 18.9% of rows are word-for-word copies of an original record with no detected sensitive value. Nothing was changed in them, so any name or other value the patterns cannot detect is still there. Check a few by eye before accepting them.",
+          "Records with values replaced: 38.8% of rows match an original record except for 3 words or fewer. This is what masking normally produces (same sentence, new names and numbers). A high figure here is expected and is not a leak by itself, and shuffling or re-ordering such records does not make them less safe. It is safe only if the replaced values are fake, which this tool cannot confirm for names.",
+          "Similar wording: 1.2% of rows resemble an original record but differ by more than 3 words. This usually comes from shared boilerplate or paraphrasing, and carries low privacy concern.",
+          "Distinct: 41.1% of rows have nothing close in the original."
+        ],
+        "exact_copy_share": 0.18916666666666668,
+        "near_copy_share": 0.5891666666666666,
+        "sensitive": {
+          "by_type": {
+            "ssn": {
+              "in_original": 301,
+              "found_again": 0
+            },
+            "phone": {
+              "in_original": 774,
+              "found_again": 0
+            },
+            "account_number": {
+              "in_original": 433,
+              "found_again": 0
+            },
+            "email": {
+              "in_original": 1,
+              "found_again": 0
+            }
+          },
+          "total_in_original": 1509,
+          "total_found_again": 0,
+          "share_found_again": 0.0
+        },
+        "status_by_check": {
+          "exact_copies": "Fail",
+          "near_copies": "Fail",
+          "sensitive_values_found_again": "Pass"
+        },
+        "checks_that_decide_badge": [
+          "sensitive_values_found_again",
+          "exact_copies"
+        ]
+      }
+    },
+    {
+      "id": "r2_gpt2",
+      "title": "Round 2 · DistilGPT2 synthetic complaints",
+      "origin": "experiment",
+      "data": "The same complaints, with new text generated by a small language model (DistilGPT2) trained on the original rows.",
+      "original_f1": 78.5,
+      "candidate_f1": 69.0,
+      "basis": "Average of 3 samples.",
+      "per_run": [
+        {
+          "label": "Sample 1",
+          "original": 77.7,
+          "candidate": 68.5
+        },
+        {
+          "label": "Sample 2",
+          "original": 78.9,
+          "candidate": 67.7
+        },
+        {
+          "label": "Sample 3",
+          "original": 78.8,
+          "candidate": 70.8
+        }
+      ],
+      "privacy_notes": [
+        "No planted value was found in the synthetic rows."
+      ],
+      "privacy": {
+        "source": "Validator checks-only run on DistilGPT2 synthetic sample 1 (1,202 rows) against the original",
+        "badge": "Review",
+        "rows_by_group": {
+          "leaked_value": 1,
+          "unchanged": 0,
+          "values_replaced": 26,
+          "similar_wording": 40,
+          "distinct": 1133
+        },
+        "share": {
+          "leaked_value": 0.0008333333333333334,
+          "unchanged": 0.0,
+          "values_replaced": 0.021666666666666667,
+          "similar_wording": 0.03333333333333333,
+          "distinct": 0.9441666666666667
+        },
+        "explanation": [
+          "Real leaks: 1 of 1200 candidate rows (0.1%) carry a sensitive value taken from the original (1 of 1509 distinct values found again). These are the clearest privacy failures.",
+          "Unchanged records: 0.0% of rows are word-for-word copies of an original record with no detected sensitive value. Nothing was changed in them, so any name or other value the patterns cannot detect is still there. Check a few by eye before accepting them.",
+          "Records with values replaced: 2.2% of rows match an original record except for 3 words or fewer. This is what masking normally produces (same sentence, new names and numbers). A high figure here is expected and is not a leak by itself, and shuffling or re-ordering such records does not make them less safe. It is safe only if the replaced values are fake, which this tool cannot confirm for names.",
+          "Similar wording: 3.3% of rows resemble an original record but differ by more than 3 words. This usually comes from shared boilerplate or paraphrasing, and carries low privacy concern.",
+          "Distinct: 94.4% of rows have nothing close in the original."
+        ],
+        "exact_copy_share": 0.0,
+        "near_copy_share": 0.055,
+        "sensitive": {
+          "by_type": {
+            "ssn": {
+              "in_original": 301,
+              "found_again": 0
+            },
+            "phone": {
+              "in_original": 774,
+              "found_again": 1
+            },
+            "account_number": {
+              "in_original": 433,
+              "found_again": 0
+            },
+            "email": {
+              "in_original": 1,
+              "found_again": 0
+            }
+          },
+          "total_in_original": 1509,
+          "total_found_again": 1,
+          "share_found_again": 0.0006626905235255136
+        },
+        "status_by_check": {
+          "exact_copies": "Pass",
+          "near_copies": "Pass",
+          "sensitive_values_found_again": "Review"
+        },
+        "checks_that_decide_badge": [
+          "sensitive_values_found_again",
+          "exact_copies"
+        ]
+      }
+    },
+    {
+      "id": "r3_claude",
+      "title": "Round 3 · Claude-written synthetic complaints",
+      "origin": "experiment",
+      "data": "1,200 complaint narratives written by Claude from aggregate counts only, with fake values planted by script.",
+      "original_f1": 77.7,
+      "candidate_f1": 55.3,
+      "basis": "One sample, so indicative only.",
+      "privacy_notes": [
+        "0 of 1,222 planted values found, no exact copies, and no row above 0.9 similarity to an original.",
+        "Why the average hides a problem: recall on checking and savings was 23.6% and on credit cards 15.6%. A per-class floor is on the list of future enhancements."
+      ]
+    },
+    {
+      "id": "tool_run",
+      "title": "Live validator run · masked complaints",
+      "origin": "tool",
+      "data": "Actual output of the validator on masked sample 1 against an original file of 2,700 rows (540 held out as test rows). Utility is from the Quick run; privacy is from the checks-only pass on the same two files.",
+      "original_f1": 77.9,
+      "candidate_f1": 79.9,
+      "basis": "Quick depth: one run per model, so indicative only.",
+      "warnings": [
+        "Only 540 test rows (below 1000): scores carry wide uncertainty.",
+        "161 of 1200 candidate rows (13%) matched held-out test rows and were removed.",
+        "Quick: 1 run per file, so the verdict is indicative only."
+      ],
+      "privacy": {
+        "source": "Validator checks-only run on masked sample 1 (1,200 rows) against the original",
+        "badge": "Fail",
+        "rows_by_group": {
+          "leaked_value": 0,
+          "unchanged": 227,
+          "values_replaced": 466,
+          "similar_wording": 14,
+          "distinct": 493
+        },
+        "share": {
+          "leaked_value": 0.0,
+          "unchanged": 0.18916666666666668,
+          "values_replaced": 0.3883333333333333,
+          "similar_wording": 0.011666666666666667,
+          "distinct": 0.41083333333333333
+        },
+        "explanation": [
+          "Real leaks: 0 of 1200 candidate rows (0.0%) carry a sensitive value taken from the original (0 of 1509 distinct values found again). These are the clearest privacy failures.",
+          "Unchanged records: 18.9% of rows are word-for-word copies of an original record with no detected sensitive value. Nothing was changed in them, so any name or other value the patterns cannot detect is still there. Check a few by eye before accepting them.",
+          "Records with values replaced: 38.8% of rows match an original record except for 3 words or fewer. This is what masking normally produces (same sentence, new names and numbers). A high figure here is expected and is not a leak by itself, and shuffling or re-ordering such records does not make them less safe. It is safe only if the replaced values are fake, which this tool cannot confirm for names.",
+          "Similar wording: 1.2% of rows resemble an original record but differ by more than 3 words. This usually comes from shared boilerplate or paraphrasing, and carries low privacy concern.",
+          "Distinct: 41.1% of rows have nothing close in the original."
+        ],
+        "exact_copy_share": 0.18916666666666668,
+        "near_copy_share": 0.5891666666666666,
+        "sensitive": {
+          "by_type": {
+            "ssn": {
+              "in_original": 301,
+              "found_again": 0
+            },
+            "phone": {
+              "in_original": 774,
+              "found_again": 0
+            },
+            "account_number": {
+              "in_original": 433,
+              "found_again": 0
+            },
+            "email": {
+              "in_original": 1,
+              "found_again": 0
+            }
+          },
+          "total_in_original": 1509,
+          "total_found_again": 0,
+          "share_found_again": 0.0
+        },
+        "status_by_check": {
+          "exact_copies": "Fail",
+          "near_copies": "Fail",
+          "sensitive_values_found_again": "Pass"
+        },
+        "checks_that_decide_badge": [
+          "sensitive_values_found_again",
+          "exact_copies"
+        ]
+      }
+    }
+  ],
+  "column_mapping_example": {
+    "intro": "In the full product you upload two CSV files and it reads their headers. You then choose one or more text columns, which are joined in the order you pick them, and the class column to predict. Try it on this invented file.",
+    "columns": [
+      "complaint_id",
+      "date_received",
+      "product",
+      "issue",
+      "narrative",
+      "company_response"
+    ],
+    "default_text": [
+      "narrative"
+    ],
+    "default_label": "product",
+    "joiner": " | ",
+    "example_row": {
+      "complaint_id": "1001",
+      "date_received": "2024-03-02",
+      "product": "Credit card",
+      "issue": "Billing dispute",
+      "narrative": "I was charged twice for the same purchase and nobody has replied.",
+      "company_response": "Closed with explanation"
+    }
+  }
+}
